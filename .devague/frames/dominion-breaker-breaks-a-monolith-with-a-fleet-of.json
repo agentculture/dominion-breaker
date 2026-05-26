@@ -1,0 +1,319 @@
+{
+  "slug": "dominion-breaker-breaks-a-monolith-with-a-fleet-of",
+  "title": "dominion-breaker breaks a monolith with a fleet of entity agents: each agent claims one domain entity, interrogates the code, and writes cited boundary facts and cross-entity flows into one shared ledger \u2014 the single source of truth for the decomposition \u2014 which stays verifiable as the code changes",
+  "schema_version": 1,
+  "status": "exported",
+  "created": "2026-05-26T18:24:06Z",
+  "updated": "2026-05-26T20:39:22Z",
+  "claims": [
+    {
+      "id": "c1",
+      "kind": "announcement",
+      "text": "dominion-breaker breaks a monolith with a fleet of entity agents: each agent claims one domain entity, interrogates the code, and writes cited boundary facts and cross-entity flows into one shared ledger \u2014 the single source of truth for the decomposition \u2014 which stays verifiable as the code changes",
+      "origin": "user",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h5",
+          "text": "the end-to-end loop runs on a real monolith: >=2 entity agents each claim an entity, write cited claims+flows to one shared ledger, the tool reports every cross-entity conflict, and drift-check correctly reclassifies claims after a synthetic commit",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c2",
+      "kind": "audience",
+      "text": "AI agents (mesh peers or orchestrated subagents) decomposing a monolith together, plus the human architect who reviews and arbitrates the result",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h7",
+          "text": "a real agent or subagent can drive the full claim->interrogate->flow->reconcile loop using ONLY the CLI's documented verbs, and the human architect can read the resulting reports/ledger without running an LLM",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c3",
+      "kind": "after_state",
+      "text": "instead of one agent emitting a single split opinion, many entity agents collaboratively build an auditable, cited decomposition in a shared ledger that survives code drift",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h8",
+          "text": "the union of per-entity outputs forms one coherent decomposition view (entities + reconciled flows + roadmap) in which every boundary claim carries evidence, and re-running after a commit reports which claims went stale",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c4",
+      "kind": "before_state",
+      "text": "today monolith decomposition is one big un-evidenced LLM opinion: no shared state between agents, no provenance, and it rots silently the moment code changes",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h9",
+          "text": "without the tool, a decomposition writeup has no machine-checkable link from a boundary claim to the code, so there is no mechanical way to tell whether it is stale after a commit",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c5",
+      "kind": "why_it_matters",
+      "text": "architectural conclusions must be auditable and re-verifiable \u2014 no boundary claim without source, commit, date, and confidence; stale claims must be detectable after new commits",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h10",
+          "text": "a claim record lacking source+commit+date+confidence is rejected or flagged invalid by the tool \u2014 provenance is enforced, not optional",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c6",
+      "kind": "boundary",
+      "text": "the tool is a deterministic ledger + evidence verifier, NOT a reasoning engine: it records, reconciles, and re-checks claims/flows; it does not decide boundaries or rewrite code \u2014 agents reason, the tool anchors facts",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h11",
+          "text": "no tool code path invokes an LLM or makes a boundary judgment; every command's output is a pure function of the ledger files + git, reproducible across runs",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c7",
+      "kind": "success_signal",
+      "text": "two or more agents each own a distinct entity, write claims and flows concurrently without clobbering each other, the tool surfaces every cross-entity conflict (foreign writes, duplicated state, contested flows), and drift-check flags which claims went stale after a new commit",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h12",
+          "text": "a test exercises 2 agents on 2 entities producing a conflict the tool reports, plus a drift-check after a commit that flips at least one claim's status \u2014 all observable from CLI output",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c8",
+      "kind": "requirement",
+      "text": "Concurrency-safe ledger: multiple agents writing claims/flows for different entities never corrupt or lose each other's writes (append-only or per-entity partitioned)",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h1",
+          "text": "a stress test with N agents appending claims for distinct entities in parallel yields a ledger that is exactly the union of all writes \u2014 no lost updates, no torn/corrupt records",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [
+        {
+          "id": "q1",
+          "text": "risk: a single shared JSONL needs atomic appends; naive concurrent writes interleave and corrupt lines",
+          "resolved": false,
+          "blocking": false
+        },
+        {
+          "id": "q2",
+          "text": "risk: a single shared JSONL needs atomic appends; naive concurrent writes can interleave and corrupt lines",
+          "resolved": false,
+          "blocking": false
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "c9",
+      "kind": "requirement",
+      "text": "Every claim is anchored to immutable evidence (path@commit:line-range with date+confidence) and can be re-verified against a later commit via drift-check (unchanged/moved/changed/deleted/needs-revalidation)",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h2",
+          "text": "the tool ALONE (no LLM) can take a claim cited at path@commitA:Lx-y and report its status at commitB as unchanged/moved/changed/deleted",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [
+        {
+          "id": "q3",
+          "text": "line ranges are brittle under refactor \u2014 do we anchor to symbol/function names with line ranges as best-effort, or pure line ranges?",
+          "resolved": false,
+          "blocking": false
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "c10",
+      "kind": "requirement",
+      "text": "Flows are first-class cross-entity objects: a flow asserted by one entity (dependency, foreign write, event, command) is reconcilable or contestable by the counterpart entity, so collaboration produces agreement not parallel monologues",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h3",
+          "text": "if Payment asserts 'Invoice reads my status' and Invoice has not corroborated it, the tool lists that flow as UNRECONCILED and shows both the asserting and counterpart entity",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [
+        {
+          "id": "q4",
+          "text": "what counts as 'reconciled' \u2014 both entities asserting the same flow, or independent evidence on each side?",
+          "resolved": false,
+          "blocking": false
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "c11",
+      "kind": "requirement",
+      "text": "Entity ownership is an explicit claim/lease in the ledger so two agents never silently duplicate work on the same entity",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h4",
+          "text": "claiming an entity already owned by another agent is rejected or flagged by the tool, never silently accepted as a duplicate",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c12",
+      "kind": "non_goal",
+      "text": "v0 does not generate a microservices migration plan, does not assume each entity becomes a service, and does not auto-rewrite the monolith \u2014 module-first, service-later",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c13",
+      "kind": "non_goal",
+      "text": "the tool does not itself run/spawn the agents or call an LLM \u2014 it is the CLI substrate any agent process (mesh peer or subagent) invokes",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c14",
+      "kind": "decision",
+      "text": "Ledger storage = per-entity files: .dominion/entities/<Entity>.json with exactly one owning agent each, plus a separate cross-entity flows store; no cross-entity write contention by construction",
+      "origin": "user",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c15",
+      "kind": "decision",
+      "text": "Evidence provenance = native minimal ledger now (zero third-party runtime deps), with the evidence schema matched to citation-cli/cite + agenda so later integration is a no-op",
+      "origin": "user",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c16",
+      "kind": "decision",
+      "text": "The CLI is an agent-agnostic, passive file-based substrate (per-entity files + entity lease + read-only status/next-move verb); v0 reference driver is an orchestrator spawning one subagent per entity, and the tool does NOT depend on who the writers are",
+      "origin": "user",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c17",
+      "kind": "decision",
+      "text": "Every evidence record carries commit hash + commit date (alongside path and line range), independent of anchor granularity",
+      "origin": "user",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c18",
+      "kind": "assumption",
+      "text": "Flow assertions live INSIDE each entity's own file (an entity asserts its own outgoing deps/events/foreign-writes/consumed-events); cross-entity reconciliation is a READ-time cross-reference across entity files, so there is no shared writable file and no cross-agent write contention. Any aggregated flows view is a derived projection written by a single reconcile pass.",
+      "origin": "llm",
+      "status": "confirmed",
+      "honesty_conditions": [],
+      "hard_questions": [],
+      "links": []
+    },
+    {
+      "id": "c19",
+      "kind": "requirement",
+      "text": "The CLI is agnostic to deployment topology: identical behavior whether driven by subagents of one orchestrator or independent agents in separate sessions; and the schema must not be hard-bound to a single repo root, so a future 'one level up' view across multiple repos from outside stays possible",
+      "origin": "user",
+      "status": "confirmed",
+      "honesty_conditions": [
+        {
+          "id": "h6",
+          "text": "the .dominion/ ledger from N subagents under one orchestrator is identical in shape to one from N independent sessions, and no schema field encodes an absolute single-repo path that would block a future multi-repo index",
+          "status": "confirmed"
+        }
+      ],
+      "hard_questions": [],
+      "links": []
+    }
+  ],
+  "open_vagueness": [
+    {
+      "id": "v1",
+      "text": "Anchor granularity: pure line ranges vs symbol/function anchor (best-effort lines) vs content hash. v0 default = path@commit:lines + commit-date; symbol-anchoring is a drift-resilience enhancement to decide later.",
+      "kind": "unknown_nonblocking",
+      "claim_id": null
+    },
+    {
+      "id": "v2",
+      "text": "Are the concurrent writers subagents of one orchestrator, or independent agents each in a separate session? Deliberately left open \u2014 the file+lease substrate supports both; choose per-deployment.",
+      "kind": "unknown_nonblocking",
+      "claim_id": null
+    },
+    {
+      "id": "v3",
+      "text": "Operating across MULTIPLE repos from an external vantage ('one level up') is out of scope for v0; v0 targets a single repo root, but the schema must not preclude it (see c19).",
+      "kind": "out_of_scope",
+      "claim_id": null
+    }
+  ]
+}
