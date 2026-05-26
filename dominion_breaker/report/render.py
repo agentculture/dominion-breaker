@@ -19,10 +19,10 @@ render_roadmap(store) → str
 
 Evidence citation format
 ------------------------
-    <source_path>@<commit>:<lines> (confidence: <confidence>)
+    <source_path>@<commit>:<lines> (<commit_date>, confidence: <confidence>)
 
-If ``lines`` is blank the colon and range are omitted:
-    <source_path>@<commit> (confidence: <confidence>)
+``lines`` (the colon + range) and ``commit_date`` are each omitted when blank,
+e.g. a whole-file claim with no date: ``<source_path>@<commit> (confidence: …)``.
 """
 
 from __future__ import annotations
@@ -38,19 +38,23 @@ from dominion_breaker.ledger.store import EntityStore
 def _cite(evidence: dict) -> str:
     """Format an Evidence dict as a compact citation string.
 
-    Returns ``"<source_path>@<commit>:<lines> (confidence: <confidence>)"``
-    or, when *lines* is absent/empty:
-    ``"<source_path>@<commit> (confidence: <confidence>)"``.
+    Returns ``"<source_path>@<commit>:<lines> (<commit_date>, confidence:
+    <confidence>)"`` — the boundary claim's full provenance (source, commit,
+    date, confidence). *lines* and *commit_date* are omitted when absent.
     """
     source = evidence.get("source_path", "")
     commit = evidence.get("commit", "")
     lines = evidence.get("lines", "")
+    commit_date = evidence.get("commit_date", "")
     confidence = evidence.get("confidence", "")
 
     location = f"{source}@{commit}"
     if lines:
         location = f"{location}:{lines}"
-    return f"{location} (confidence: {confidence})"
+    meta = (
+        f"{commit_date}, confidence: {confidence}" if commit_date else f"confidence: {confidence}"
+    )
+    return f"{location} ({meta})"
 
 
 def _section(title: str, level: int = 2) -> str:

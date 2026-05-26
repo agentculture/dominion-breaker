@@ -159,9 +159,28 @@ def _git_show(repo_root: Path, commit: str, relpath: str) -> Optional[str]:
         raise DriftError("git executable not found on PATH") from exc
 
     if result.returncode != 0:
-        # Path absent at this commit (deleted / never existed there).
-        return None
+        # A show failure has two very different causes: (a) the commit is fine
+        # but this path isn't in it (a legitimate DELETED), or (b) the commit
+        # itself doesn't resolve (a bad --to ref, etc.) — a real error that must
+        # surface, not masquerade as drift. git's stderr conflates them, so we
+        # disambiguate by asking whether the commit resolves at all.
+        if _commit_resolves(repo_root, commit):
+            return None  # commit is real, path simply absent there -> DELETED
+        raise DriftError(
+            f"cannot resolve commit {commit!r}: " f"{result.stderr.strip() or 'unknown git error'}"
+        )
     return result.stdout
+
+
+def _commit_resolves(repo_root: Path, commit: str) -> bool:
+    """Return True if ``commit`` resolves to a real commit object in the repo."""
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}"],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0
 
 
 def _split_lines(content: str) -> list[str]:
@@ -276,9 +295,24 @@ def drift_check(
     root = Path(repo_root)
     span = _parse_range(lines)  # may raise DriftError on malformed input
 
-    # 1. Read the file at A (the citation's basis) and B (the new state).
-    content_a = _git_show(root, commit_a, source_path)
+    # 1. Read the file at B (the new state). A bad --to ref is a user error
+    #    and propagates as DriftError — never a silent DELETED.
     content_b = _git_show(root, commit_b, source_path)
+
+    # Read the file at A (the citation's basis). If the *cited* commit itself
+    # no longer resolves (e.g. history was rewritten/squashed), that is exactly
+    # a revalidation case — the citation's anchor is gone — not a hard error.
+    try:
+        content_a = _git_show(root, commit_a, source_path)
+    except DriftError:
+        return DriftResult(
+            status=DriftStatus.NEEDS_REVALIDATION,
+            source_path=source_path,
+            commit_a=commit_a,
+            commit_b=commit_b,
+            lines=lines,
+            detail=f"cited commit {commit_a} no longer resolves",
+        )
 
     # 2. DELETED: the path is gone at B.
     if content_b is None:

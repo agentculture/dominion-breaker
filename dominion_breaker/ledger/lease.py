@@ -21,6 +21,8 @@ import os
 from pathlib import Path
 from typing import Callable
 
+from dominion_breaker.ledger._names import validate_entity_name
+
 _DEFAULT_TTL: float = 3600.0  # 1 hour
 
 
@@ -57,14 +59,27 @@ class LeaseManager:
     # ------------------------------------------------------------------
 
     def _lease_path(self, entity: str) -> Path:
+        # The name becomes a path segment; reject traversal (see _names.py).
+        validate_entity_name(entity)
         return self._root / ".dominion" / "leases" / f"{entity}.lease"
 
     def _read_lease(self, path: Path) -> dict | None:
-        """Read and parse a lease file; return None if it does not exist."""
+        """Read and parse a lease file; return None if it does not exist.
+
+        A corrupt (non-JSON) lease file is reported as :class:`LeaseError`
+        rather than crashing with a raw ``JSONDecodeError`` — the caller (and
+        ultimately the CLI) can then surface a clean, actionable message.
+        """
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
+            text = path.read_text(encoding="utf-8")
         except FileNotFoundError:
             return None
+        try:
+            return json.loads(text)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise LeaseError(
+                f"lease file {path} is corrupt ({exc}); remove it to reclaim the entity"
+            ) from exc
 
     def _is_expired(self, data: dict) -> bool:
         """Return True if the lease has outlived its TTL."""

@@ -204,13 +204,13 @@ class TestRenderEntityClaims:
         assert "confidence: high" in result
 
     def test_full_citation_format(self, tmp_path: Path) -> None:
-        """Full citation format: 'src/payment.py@abc1234:10-50 (confidence: high)'."""
+        """Full citation: 'src/payment.py@abc1234:10-50 (2026-05-27, confidence: high)'."""
         store = _make_store_single(tmp_path)
         result = render_entity(store, "Payment")
-        assert "src/payment.py@abc1234:10-50 (confidence: high)" in result
+        assert "src/payment.py@abc1234:10-50 (2026-05-27, confidence: high)" in result
 
     def test_citation_missing_lines_omits_colon(self, tmp_path: Path) -> None:
-        """When lines is empty the citation should be 'path@commit (confidence: ...)'."""
+        """When lines is empty the citation is 'path@commit (date, confidence: ...)'."""
         store = EntityStore(tmp_path)
         store.create_entity("Widget", owner="agent-widget")
         ev = Evidence(
@@ -226,7 +226,7 @@ class TestRenderEntityClaims:
             owner="agent-widget",
         )
         result = render_entity(store, "Widget")
-        assert "src/widget.py@aaa0001 (confidence: low)" in result
+        assert "src/widget.py@aaa0001 (2026-05-27, confidence: low)" in result
 
     def test_multiple_claims_all_appear(self, tmp_path: Path) -> None:
         store = _make_store_single(tmp_path)

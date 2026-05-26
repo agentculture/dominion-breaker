@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import json
 from pathlib import Path
 
 from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
@@ -215,6 +216,20 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
     # Discover candidates
     candidates = _discover_candidates(Path(snap.root))
+
+    # Persist the discovery to a machine-readable ledger artifact so agents can
+    # pick entities to claim without re-running the scan (and so a later run can
+    # diff against it).
+    entities_json = Path(snap.root) / ".dominion" / "entities.json"
+    entities_json.parent.mkdir(parents=True, exist_ok=True)
+    entities_json.write_text(
+        json.dumps(
+            {"snapshot": snap.to_dict(), "candidates": candidates},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
     if json_mode:
         payload = {

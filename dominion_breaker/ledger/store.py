@@ -29,11 +29,16 @@ deliberate so the two can evolve in parallel.
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import os
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+
+from dominion_breaker.ledger._names import validate_entity_name
 
 
 class OwnershipError(RuntimeError):
@@ -63,7 +68,34 @@ class EntityStore:
         return self._root / ".dominion" / "entities"
 
     def _entity_path(self, entity: str) -> Path:
+        # Validate first: the name becomes a path segment, so reject anything
+        # that could traverse out of `.dominion/entities/` (see _names.py).
+        validate_entity_name(entity)
         return self.entities_dir / f"{entity}.json"
+
+    @contextlib.contextmanager
+    def _write_lock(self) -> Iterator[None]:
+        """Hold an exclusive ``flock`` on the entities dir while mutating a file.
+
+        Read-modify-write (read claims, append, atomically replace) is not
+        atomic on its own: two writers could both read the old state and the
+        last ``os.replace`` would drop the other's claim — and the first-write
+        auto-create has the same TOCTOU. The single-owner invariant makes this
+        rare, but a single owner running two processes can still hit it.
+
+        We take the lock on the *directory's* file descriptor rather than a
+        lock file, so serialization costs no on-disk artifact (keeping the
+        ledger strictly per-entity ``*.json`` with nothing else alongside).
+        flock is advisory but inode-scoped, so it holds across processes.
+        """
+        self.entities_dir.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(self.entities_dir), os.O_RDONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
 
     # -- public API --------------------------------------------------------
     def create_entity(self, entity: str, owner: str) -> None:
@@ -74,12 +106,13 @@ class EntityStore:
         claims are preserved). If it exists with a *different* owner, raise
         :class:`OwnershipError`.
         """
-        path = self._entity_path(entity)
-        if path.exists():
-            existing = self._read_raw(path)
-            self._require_owner(entity, existing["owner"], owner)
-            return  # idempotent: keep existing claims untouched
-        self._atomic_write(path, {"entity": entity, "owner": owner, "claims": []})
+        path = self._entity_path(entity)  # validates the name before we touch disk
+        with self._write_lock():
+            if path.exists():
+                existing = self._read_raw(path)
+                self._require_owner(entity, existing["owner"], owner)
+                return  # idempotent: keep existing claims untouched
+            self._atomic_write(path, {"entity": entity, "owner": owner, "claims": []})
 
     def add_claim(self, entity: str, claim: dict[str, Any], owner: str) -> None:
         """Append ``claim`` to ``entity``, creating it for ``owner`` if needed.
@@ -88,14 +121,15 @@ class EntityStore:
         single owner's sequential appends accumulate without loss. Writes by a
         non-owner raise :class:`OwnershipError` and leave the file untouched.
         """
-        path = self._entity_path(entity)
-        if path.exists():
-            data = self._read_raw(path)
-            self._require_owner(entity, data["owner"], owner)
-        else:
-            data = {"entity": entity, "owner": owner, "claims": []}
-        data["claims"].append(claim)
-        self._atomic_write(path, data)
+        path = self._entity_path(entity)  # validates the name before we touch disk
+        with self._write_lock():
+            if path.exists():
+                data = self._read_raw(path)
+                self._require_owner(entity, data["owner"], owner)
+            else:
+                data = {"entity": entity, "owner": owner, "claims": []}
+            data["claims"].append(claim)
+            self._atomic_write(path, data)
 
     def read_entity(self, entity: str) -> dict[str, Any]:
         """Return the on-disk record for ``entity`` (raises ``KeyError`` if absent)."""
