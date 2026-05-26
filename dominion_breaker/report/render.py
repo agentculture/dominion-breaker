@@ -27,9 +27,8 @@ If ``lines`` is blank the colon and range are omitted:
 
 from __future__ import annotations
 
-from dominion_breaker.ledger.store import EntityStore
 from dominion_breaker.ledger.flows import FlowStatus, reconcile
-
+from dominion_breaker.ledger.store import EntityStore
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -234,9 +233,7 @@ def render_roadmap(store: EntityStore) -> str:
         lines.append(_section(label, level=3))
         if bucket:
             for fr in bucket:
-                lines.append(
-                    f"- `{fr.from_entity}` → `{fr.to_entity}` [{fr.flow_type}]"
-                )
+                lines.append(f"- `{fr.from_entity}` → `{fr.to_entity}` [{fr.flow_type}]")
             lines.append("")
         else:
             lines.append(f"_(no {label.lower()} flows)_\n")

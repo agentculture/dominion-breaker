@@ -141,9 +141,7 @@ class LeaseManager:
                     continue
 
                 # Held by a different agent and not expired.
-                raise LeaseError(
-                    f"Entity {entity!r} is already claimed by {holder!r}."
-                )
+                raise LeaseError(f"Entity {entity!r} is already claimed by {holder!r}.")
 
     def release(self, entity: str, agent: str) -> None:
         """Release the lease on *entity* if held by *agent*.

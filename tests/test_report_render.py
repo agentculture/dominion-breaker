@@ -23,11 +23,10 @@ from pathlib import Path
 
 import pytest
 
-from dominion_breaker.ledger.store import EntityStore
 from dominion_breaker.ledger.evidence import Evidence
 from dominion_breaker.ledger.flows import assert_flow
+from dominion_breaker.ledger.store import EntityStore
 from dominion_breaker.report.render import render_entity, render_roadmap
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -422,7 +421,11 @@ class TestRenderRoadmapOrdering:
         store = _make_store_two_entities(tmp_path)
         result = render_roadmap(store)
         # Some form of ordering / recommendation section must exist
-        assert "order" in result.lower() or "extract" in result.lower() or "recommend" in result.lower()
+        assert (
+            "order" in result.lower()
+            or "extract" in result.lower()
+            or "recommend" in result.lower()
+        )
 
     def test_ordering_lists_entity_names(self, tmp_path: Path) -> None:
         store = _make_store_two_entities(tmp_path)

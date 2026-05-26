@@ -12,13 +12,12 @@ The CLI maps :class:`LeaseError` and :class:`OwnershipError` to structured
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
 from dominion_breaker.cli._output import emit_result
 from dominion_breaker.ledger.lease import LeaseError, LeaseManager
-from dominion_breaker.ledger.store import OwnershipError, EntityStore
+from dominion_breaker.ledger.store import EntityStore, OwnershipError
 
 _DEFAULT_AGENT = "dominion-breaker"
 
@@ -45,13 +44,13 @@ def cmd_claim(args: argparse.Namespace) -> None:
         raise CliError(
             code=EXIT_USER_ERROR,
             message=str(err),
-            remediation=f"try a different entity name or wait for the lease to expire",
+            remediation="try a different entity name or wait for the lease to expire",
         ) from err
     except OwnershipError as err:
         raise CliError(
             code=EXIT_USER_ERROR,
             message=str(err),
-            remediation=f"you do not own this entity; contact the current owner",
+            remediation="you do not own this entity; contact the current owner",
         ) from err
 
     # Read back the entity to emit it
@@ -87,7 +86,7 @@ def cmd_release(args: argparse.Namespace) -> None:
         raise CliError(
             code=EXIT_USER_ERROR,
             message=str(err),
-            remediation=f"you do not own this entity; contact the current owner",
+            remediation="you do not own this entity; contact the current owner",
         ) from err
 
     json_mode = bool(getattr(args, "json", False))

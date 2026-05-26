@@ -34,12 +34,9 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from dominion_breaker.ledger.evidence import Evidence
 from dominion_breaker.ledger.flows import assert_flow
 from dominion_breaker.ledger.store import EntityStore
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -220,8 +217,7 @@ class TestNoAbsolutePathLeak:
         assert not leaks, (
             "entity ledger files must contain only repo-RELATIVE paths so the "
             "ledger is topology-agnostic and re-rootable into a multi-repo "
-            "index; found absolute / root-bound strings:\n  "
-            + "\n  ".join(leaks)
+            "index; found absolute / root-bound strings:\n  " + "\n  ".join(leaks)
         )
 
     def test_source_paths_are_relative_as_written(self, tmp_path: Path) -> None:
@@ -259,9 +255,7 @@ class TestNoAbsolutePathLeak:
 
 
 class TestWriterIdentityAgnostic:
-    def test_orchestrator_and_independent_sessions_produce_same_shape(
-        self, tmp_path: Path
-    ) -> None:
+    def test_orchestrator_and_independent_sessions_produce_same_shape(self, tmp_path: Path) -> None:
         """The same logical ledger, written two ways, has identical structure.
 
         We build the ledger once under an "orchestrator" repo and once under an
@@ -331,9 +325,7 @@ class TestWriterIdentityAgnostic:
             # ...but once owner is normalised they are identical.
             assert _strip_owner(orch_raw) == _strip_owner(indep_raw)
 
-    def test_independent_sessions_match_within_a_single_repo(
-        self, tmp_path: Path
-    ) -> None:
+    def test_independent_sessions_match_within_a_single_repo(self, tmp_path: Path) -> None:
         """Two fresh EntityStore objects writing the same content agree on shape.
 
         A tighter restatement of the invariant inside ONE repo: separate store

@@ -19,18 +19,17 @@ from pathlib import Path
 
 import pytest
 
-from dominion_breaker.ledger.store import EntityStore
 from dominion_breaker.ledger.flows import (
     FlowStatus,
-    FlowResult,
     assert_flow,
     reconcile,
 )
-
+from dominion_breaker.ledger.store import EntityStore
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_store(tmp_path: Path) -> EntityStore:
     store = EntityStore(tmp_path)
@@ -42,6 +41,7 @@ def _make_store(tmp_path: Path) -> EntityStore:
 # ---------------------------------------------------------------------------
 # assert_flow — persistence
 # ---------------------------------------------------------------------------
+
 
 class TestAssertFlow:
     def test_flow_stored_in_asserting_entity_file(self, tmp_path: Path) -> None:
@@ -70,15 +70,15 @@ class TestAssertFlow:
 
     def test_corroborate_stance_stored(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
-        assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-invoice",
-                    stance="corroborate")
+        assert_flow(
+            store, "Payment", "Invoice", "dependency", owner="agent-invoice", stance="corroborate"
+        )
         flows = store.read_entity("Invoice")["flows"]
         assert flows[0]["stance"] == "corroborate"
 
     def test_deny_stance_stored(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
-        assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-invoice",
-                    stance="deny")
+        assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-invoice", stance="deny")
         flows = store.read_entity("Invoice")["flows"]
         assert flows[0]["stance"] == "deny"
 
@@ -93,8 +93,7 @@ class TestAssertFlow:
             "reason": "Payment calls Invoice API",
             "claim_id": "",
         }
-        assert_flow(store, "Payment", "Invoice", "dependency",
-                    owner="agent-payment", evidence=ev)
+        assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-payment", evidence=ev)
         f = store.read_entity("Payment")["flows"][0]
         assert f["evidence"] == ev
 
@@ -124,19 +123,20 @@ class TestAssertFlow:
     def test_invalid_stance_raises_value_error(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
         with pytest.raises(ValueError, match="stance"):
-            assert_flow(store, "Payment", "Invoice", "dependency",
-                        owner="agent-payment", stance="maybe")
+            assert_flow(
+                store, "Payment", "Invoice", "dependency", owner="agent-payment", stance="maybe"
+            )
 
     def test_invalid_flow_type_raises_value_error(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
         with pytest.raises(ValueError, match="flow_type"):
-            assert_flow(store, "Payment", "Invoice", "teleport",
-                        owner="agent-payment")
+            assert_flow(store, "Payment", "Invoice", "teleport", owner="agent-payment")
 
 
 # ---------------------------------------------------------------------------
 # reconcile — UNRECONCILED
 # ---------------------------------------------------------------------------
+
 
 class TestReconcileUnreconciled:
     def test_single_sided_assert_is_unreconciled(self, tmp_path: Path) -> None:
@@ -180,13 +180,15 @@ class TestReconcileUnreconciled:
 # reconcile — RECONCILED
 # ---------------------------------------------------------------------------
 
+
 class TestReconcileReconciled:
     def test_both_assert_same_flow_is_reconciled(self, tmp_path: Path) -> None:
         """Both Payment and Invoice assert the same (from, to, type) → RECONCILED."""
         store = _make_store(tmp_path)
         assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-payment")
-        assert_flow(store, "Payment", "Invoice", "dependency",
-                    owner="agent-invoice", stance="corroborate")
+        assert_flow(
+            store, "Payment", "Invoice", "dependency", owner="agent-invoice", stance="corroborate"
+        )
 
         results = reconcile(store)
         assert len(results) == 1
@@ -194,18 +196,31 @@ class TestReconcileReconciled:
 
     def test_assert_plus_corroborate_is_reconciled(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
-        assert_flow(store, "Payment", "Invoice", "event-consume",
-                    owner="agent-payment", stance="assert")
-        assert_flow(store, "Payment", "Invoice", "event-consume",
-                    owner="agent-invoice", stance="corroborate")
+        assert_flow(
+            store, "Payment", "Invoice", "event-consume", owner="agent-payment", stance="assert"
+        )
+        assert_flow(
+            store,
+            "Payment",
+            "Invoice",
+            "event-consume",
+            owner="agent-invoice",
+            stance="corroborate",
+        )
         results = reconcile(store)
         assert results[0].status == FlowStatus.RECONCILED
 
     def test_reconciled_result_has_correct_endpoints(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
         assert_flow(store, "Payment", "Invoice", "foreign-write", owner="agent-payment")
-        assert_flow(store, "Payment", "Invoice", "foreign-write",
-                    owner="agent-invoice", stance="corroborate")
+        assert_flow(
+            store,
+            "Payment",
+            "Invoice",
+            "foreign-write",
+            owner="agent-invoice",
+            stance="corroborate",
+        )
         r = reconcile(store)[0]
         assert r.from_entity == "Payment"
         assert r.to_entity == "Invoice"
@@ -216,8 +231,9 @@ class TestReconcileReconciled:
         store = _make_store(tmp_path)
         # Flow 1: both sides agree
         assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-payment")
-        assert_flow(store, "Payment", "Invoice", "dependency",
-                    owner="agent-invoice", stance="corroborate")
+        assert_flow(
+            store, "Payment", "Invoice", "dependency", owner="agent-invoice", stance="corroborate"
+        )
         # Flow 2: only Payment side
         assert_flow(store, "Payment", "Invoice", "event-emit", owner="agent-payment")
 
@@ -231,14 +247,15 @@ class TestReconcileReconciled:
 # reconcile — CONTESTED
 # ---------------------------------------------------------------------------
 
+
 class TestReconcileContested:
     def test_assert_and_deny_is_contested(self, tmp_path: Path) -> None:
         """Payment asserts; Invoice explicitly denies → CONTESTED."""
         store = _make_store(tmp_path)
-        assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-payment",
-                    stance="assert")
-        assert_flow(store, "Payment", "Invoice", "dependency",
-                    owner="agent-invoice", stance="deny")
+        assert_flow(
+            store, "Payment", "Invoice", "dependency", owner="agent-payment", stance="assert"
+        )
+        assert_flow(store, "Payment", "Invoice", "dependency", owner="agent-invoice", stance="deny")
 
         results = reconcile(store)
         assert len(results) == 1
@@ -249,10 +266,8 @@ class TestReconcileContested:
 
     def test_contested_names_both_endpoints(self, tmp_path: Path) -> None:
         store = _make_store(tmp_path)
-        assert_flow(store, "Payment", "Invoice", "command",
-                    owner="agent-payment", stance="assert")
-        assert_flow(store, "Payment", "Invoice", "command",
-                    owner="agent-invoice", stance="deny")
+        assert_flow(store, "Payment", "Invoice", "command", owner="agent-payment", stance="assert")
+        assert_flow(store, "Payment", "Invoice", "command", owner="agent-invoice", stance="deny")
         r = reconcile(store)[0]
         assert "Payment" in (r.from_entity, r.to_entity)
         assert "Invoice" in (r.from_entity, r.to_entity)
@@ -260,10 +275,17 @@ class TestReconcileContested:
     def test_corroborate_and_deny_is_contested(self, tmp_path: Path) -> None:
         """Corroborate from one side but deny from the other is still CONTESTED."""
         store = _make_store(tmp_path)
-        assert_flow(store, "Payment", "Invoice", "foreign-write",
-                    owner="agent-payment", stance="corroborate")
-        assert_flow(store, "Payment", "Invoice", "foreign-write",
-                    owner="agent-invoice", stance="deny")
+        assert_flow(
+            store,
+            "Payment",
+            "Invoice",
+            "foreign-write",
+            owner="agent-payment",
+            stance="corroborate",
+        )
+        assert_flow(
+            store, "Payment", "Invoice", "foreign-write", owner="agent-invoice", stance="deny"
+        )
         results = reconcile(store)
         assert results[0].status == FlowStatus.CONTESTED
 
@@ -271,6 +293,7 @@ class TestReconcileContested:
 # ---------------------------------------------------------------------------
 # reconcile — no shared file written
 # ---------------------------------------------------------------------------
+
 
 class TestReconcileNoSharedWrite:
     def test_reconcile_writes_no_flows_jsonl(self, tmp_path: Path) -> None:
@@ -300,6 +323,7 @@ class TestReconcileNoSharedWrite:
 # ---------------------------------------------------------------------------
 # FlowResult shape (consumed by t10 CLI)
 # ---------------------------------------------------------------------------
+
 
 class TestFlowResultShape:
     def test_flow_result_has_required_attributes(self, tmp_path: Path) -> None:

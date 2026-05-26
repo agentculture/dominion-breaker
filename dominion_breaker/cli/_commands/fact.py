@@ -78,8 +78,7 @@ def cmd_fact(args: argparse.Namespace) -> None:
             code=EXIT_USER_ERROR,
             message="--claim is required and must be non-blank.",
             remediation=(
-                "Provide the boundary claim text: "
-                "fact <Entity> --claim 'Module X owns Y' ..."
+                "Provide the boundary claim text: " "fact <Entity> --claim 'Module X owns Y' ..."
             ),
         )
 

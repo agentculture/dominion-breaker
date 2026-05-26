@@ -120,11 +120,7 @@ def _extract_classes(py_file: Path) -> list[str]:
         tree = ast.parse(source, filename=str(py_file))
     except (OSError, SyntaxError):
         return []
-    return [
-        node.name
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ClassDef)
-    ]
+    return [node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
 
 
 def _discover_candidates(root: Path) -> list[dict[str, str]]:

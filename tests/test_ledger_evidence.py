@@ -86,7 +86,15 @@ def test_to_dict_contains_all_fields() -> None:
     """to_dict() includes every declared field."""
     e = _make(claim_id="C2")
     d = e.to_dict()
-    expected_keys = {"source_path", "commit", "commit_date", "lines", "confidence", "reason", "claim_id"}
+    expected_keys = {
+        "source_path",
+        "commit",
+        "commit_date",
+        "lines",
+        "confidence",
+        "reason",
+        "claim_id",
+    }
     assert expected_keys == set(d.keys())
 
 

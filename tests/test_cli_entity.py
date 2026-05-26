@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 import pytest
 
 from dominion_breaker.cli._commands import entity as _entity_cmd
-from dominion_breaker.cli._errors import CliError, EXIT_USER_ERROR
-from dominion_breaker.ledger.lease import LeaseError, LeaseManager
-from dominion_breaker.ledger.store import EntityStore
+from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
 
 
 @pytest.fixture
@@ -74,9 +71,7 @@ def test_claim_idempotent(tmp_path, parser, monkeypatch, capsys):
     args1 = parser.parse_args(["claim", "Order"])
     args1.func(args1)
 
-    # Get the entity file mtime
     entity_file = tmp_path / ".dominion" / "entities" / "Order.json"
-    mtime1 = entity_file.stat().st_mtime
 
     # Claim again with same agent
     args2 = parser.parse_args(["claim", "Order"])
@@ -228,7 +223,7 @@ def test_entities_empty_list(tmp_path, parser, monkeypatch, capsys):
     args = parser.parse_args(["entities"])
     args.func(args)
 
-    out = capsys.readouterr().out
+    capsys.readouterr()
     # Empty list should produce empty/minimal output
 
 
@@ -300,7 +295,7 @@ def test_entities_lists_only_owned_by_agent(tmp_path, parser, monkeypatch, capsy
     args_list = parser.parse_args(["entities", "--agent", "agent-a"])
     args_list.func(args_list)
 
-    out = capsys.readouterr().out
+    capsys.readouterr()
     # Should contain Order (owned by agent-a)
     # May or may not contain Customer (owned by agent-b)
     # But the owned-by filter is not yet clear; let me re-read the requirement

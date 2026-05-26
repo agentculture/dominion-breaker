@@ -19,7 +19,6 @@ from typing import Optional
 
 from dominion_breaker.cli._errors import EXIT_ENV_ERROR, CliError
 
-
 # ---------------------------------------------------------------------------
 # Public dataclass
 # ---------------------------------------------------------------------------

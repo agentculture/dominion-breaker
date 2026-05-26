@@ -8,8 +8,8 @@ Three command verbs surface the ledger to humans/agents:
    ``EXIT_USER_ERROR`` if the entity does not exist.
 
 2. **``roadmap``** — Aggregate decomposition roadmap (candidate entities, flow reconciliation
-   status, recommended extraction order). Calls :func:`~dominion_breaker.report.render.render_roadmap`
-   to produce markdown.
+   status, recommended extraction order). Calls
+   :func:`~dominion_breaker.report.render.render_roadmap` to produce markdown.
 
 3. **``status <Entity>``** — Unresolved items for an entity: unreconciled or contested flows
    involving it, and claims missing evidence. Reads entity file and calls
@@ -45,7 +45,10 @@ def cmd_report(args: argparse.Namespace) -> None:
         raise CliError(
             EXIT_USER_ERROR,
             f"entity {entity!r} not found in .dominion/entities/",
-            remediation=f"Use 'dominion-breaker scan' to discover entities, then 'dominion-breaker claim {entity}' to register it.",
+            remediation=(
+                f"Use 'dominion-breaker scan' to discover entities, then "
+                f"'dominion-breaker claim {entity}' to register it."
+            ),
         )
 
     if json_mode:
@@ -88,7 +91,10 @@ def cmd_status(args: argparse.Namespace) -> None:
         raise CliError(
             EXIT_USER_ERROR,
             f"entity {entity!r} not found in .dominion/entities/",
-            remediation=f"Use 'dominion-breaker scan' to discover entities, then 'dominion-breaker claim {entity}' to register it.",
+            remediation=(
+                f"Use 'dominion-breaker scan' to discover entities, then "
+                f"'dominion-breaker claim {entity}' to register it."
+            ),
         )
 
     # Get all flow reconciliation results
@@ -177,7 +183,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     # -- roadmap --
     p_roadmap = sub.add_parser(
         "roadmap",
-        help="Render aggregate decomposition roadmap: candidate entities, flow status, and extraction order.",
+        help="Aggregate decomposition roadmap: entities, flow status, extraction order.",
     )
     p_roadmap.add_argument("--json", action="store_true", help="Emit structured JSON.")
     p_roadmap.set_defaults(func=cmd_roadmap)

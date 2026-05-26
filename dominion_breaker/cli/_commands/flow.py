@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from dominion_breaker.cli._errors import CliError, EXIT_USER_ERROR
+from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
 from dominion_breaker.cli._output import emit_result
 from dominion_breaker.ledger.flows import FLOW_TYPES, STANCES, assert_flow, reconcile
 from dominion_breaker.ledger.store import EntityStore
@@ -123,23 +123,17 @@ def cmd_reconcile(args: argparse.Namespace) -> None:
         if reconciled:
             lines.append(f"RECONCILED ({len(reconciled)}):")
             for r in reconciled:
-                lines.append(
-                    f"  {r.from_entity} --[{r.flow_type}]--> {r.to_entity}"
-                )
+                lines.append(f"  {r.from_entity} --[{r.flow_type}]--> {r.to_entity}")
 
         if unreconciled:
             lines.append(f"UNRECONCILED ({len(unreconciled)}):")
             for r in unreconciled:
-                lines.append(
-                    f"  {r.from_entity} --[{r.flow_type}]--> {r.to_entity}"
-                )
+                lines.append(f"  {r.from_entity} --[{r.flow_type}]--> {r.to_entity}")
 
         if contested:
             lines.append(f"CONTESTED ({len(contested)}):")
             for r in contested:
-                lines.append(
-                    f"  {r.from_entity} --[{r.flow_type}]--> {r.to_entity}"
-                )
+                lines.append(f"  {r.from_entity} --[{r.flow_type}]--> {r.to_entity}")
 
         emit_result("\n".join(lines), json_mode=False)
 

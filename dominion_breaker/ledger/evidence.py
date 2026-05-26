@@ -22,7 +22,7 @@ Schema (flat, JSON-serializable — cite/agenda-compatible):
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------
 # Public constants
@@ -111,9 +111,7 @@ class Evidence:
         for fname in _REQUIRED_FIELDS:
             value: str = getattr(self, fname)
             if not value or not value.strip():
-                raise EvidenceError(
-                    f"Evidence.{fname} must be a non-blank string; got {value!r}."
-                )
+                raise EvidenceError(f"Evidence.{fname} must be a non-blank string; got {value!r}.")
         if self.confidence not in CONFIDENCE_VALUES:
             raise EvidenceError(
                 f"Evidence.confidence must be one of {sorted(CONFIDENCE_VALUES)!r}; "

@@ -17,8 +17,7 @@ from pathlib import Path
 import pytest
 
 from dominion_breaker.cli._commands.flow import register
-from dominion_breaker.cli._errors import CliError, EXIT_USER_ERROR
-from dominion_breaker.ledger.flows import FlowStatus, reconcile
+from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
 from dominion_breaker.ledger.store import EntityStore
 
 
@@ -39,16 +38,16 @@ def store(tmp_dominion: Path) -> EntityStore:
 class TestFlowCommand:
     """Test the ``flow`` CLI command."""
 
-    def test_flow_assert_default(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys) -> None:
-        """``flow Payment --to Invoice --type dependency`` records the flow with default stance=assert."""
+    def test_flow_assert_default(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys
+    ) -> None:
+        """flow with no --stance records the flow with stance=assert (the default)."""
         monkeypatch.chdir(tmp_path)
         parser = argparse.ArgumentParser()
         sub = parser.add_subparsers()
         register(sub)
 
-        args = parser.parse_args(
-            ["flow", "Payment", "--to", "Invoice", "--type", "dependency"]
-        )
+        args = parser.parse_args(["flow", "Payment", "--to", "Invoice", "--type", "dependency"])
         args.func(args)
 
         # Check that the flow was written
@@ -90,9 +89,7 @@ class TestFlowCommand:
         assert payment_data["owner"] == "agent-payment"
         assert len(payment_data["flows"]) == 1
 
-    def test_flow_corroborate_stance(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-    ) -> None:
+    def test_flow_corroborate_stance(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         """``flow ... --stance corroborate`` records with stance=corroborate."""
         monkeypatch.chdir(tmp_path)
         parser = argparse.ArgumentParser()
@@ -119,9 +116,7 @@ class TestFlowCommand:
         invoice_data = store.read_entity("Invoice")
         assert invoice_data["flows"][0]["stance"] == "corroborate"
 
-    def test_flow_deny_stance(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-    ) -> None:
+    def test_flow_deny_stance(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         """``flow ... --stance deny`` records with stance=deny."""
         monkeypatch.chdir(tmp_path)
         parser = argparse.ArgumentParser()
@@ -148,9 +143,7 @@ class TestFlowCommand:
         invoice_data = store.read_entity("Invoice")
         assert invoice_data["flows"][0]["stance"] == "deny"
 
-    def test_flow_all_valid_types(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-    ) -> None:
+    def test_flow_all_valid_types(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         """All valid flow types are accepted."""
         monkeypatch.chdir(tmp_path)
         parser = argparse.ArgumentParser()

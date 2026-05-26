@@ -16,10 +16,10 @@ import pytest
 
 from dominion_breaker.ledger.lease import LeaseError, LeaseManager
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_manager(tmp_path: Path, now_fn=None) -> LeaseManager:
     """Return a LeaseManager rooted at *tmp_path*."""
@@ -31,6 +31,7 @@ def _make_manager(tmp_path: Path, now_fn=None) -> LeaseManager:
 # ---------------------------------------------------------------------------
 # Basic claim / release
 # ---------------------------------------------------------------------------
+
 
 class TestFirstClaim:
     def test_first_claim_succeeds(self, tmp_path: Path) -> None:
@@ -71,6 +72,7 @@ class TestFirstClaim:
 # Duplicate claim (contention)
 # ---------------------------------------------------------------------------
 
+
 class TestDuplicateClaim:
     def test_second_claim_different_agent_raises(self, tmp_path: Path) -> None:
         """A second claim by a DIFFERENT agent raises LeaseError."""
@@ -104,6 +106,7 @@ class TestDuplicateClaim:
 # ---------------------------------------------------------------------------
 # Release
 # ---------------------------------------------------------------------------
+
 
 class TestRelease:
     def test_release_by_holder_clears_lease(self, tmp_path: Path) -> None:
@@ -145,6 +148,7 @@ class TestRelease:
 # ---------------------------------------------------------------------------
 # TTL expiry
 # ---------------------------------------------------------------------------
+
 
 class TestTTLExpiry:
     def test_expired_lease_can_be_reclaimed(self, tmp_path: Path) -> None:

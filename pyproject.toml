@@ -65,7 +65,9 @@ target-version = ["py312"]
 
 [tool.bandit]
 exclude_dirs = ["tests"]
-skips = ["B101", "B404", "B603"]
+# B404/B603/B607: the ledger shells out to `git` by name (rely on $PATH) for
+# read-only snapshot/drift inspection — intentional and portable, not a finding.
+skips = ["B101", "B404", "B603", "B607"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

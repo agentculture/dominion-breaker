@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 import pytest
 
 from dominion_breaker.cli._commands import report as _report_cmd
-from dominion_breaker.cli._errors import CliError, EXIT_USER_ERROR
+from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
 from dominion_breaker.ledger.store import EntityStore
 
 
@@ -190,7 +189,9 @@ class TestReportCommand:
         assert payload["entity"] == "PaymentService"
         assert "Entity Report: PaymentService" in payload["markdown"]
 
-    def test_report_extraction_recommendation_no_claims(self, tmp_path, parser, monkeypatch, capsys):
+    def test_report_extraction_recommendation_no_claims(
+        self, tmp_path, parser, monkeypatch, capsys
+    ):
         """``report`` shows extraction recommendation when no claims are recorded."""
         monkeypatch.chdir(tmp_path)
         store = EntityStore(tmp_path)
@@ -202,7 +203,9 @@ class TestReportCommand:
         out = capsys.readouterr().out
         assert "no boundary claims yet" in out
 
-    def test_report_extraction_recommendation_standalone(self, tmp_path, parser, monkeypatch, capsys):
+    def test_report_extraction_recommendation_standalone(
+        self, tmp_path, parser, monkeypatch, capsys
+    ):
         """``report`` shows standalone extraction recommendation when claims exist but no flows."""
         monkeypatch.chdir(tmp_path)
         store = EntityStore(tmp_path)
@@ -240,7 +243,9 @@ class TestRoadmapCommand:
         assert "claims: 2" in out
         assert "claims: 1" in out
 
-    def test_roadmap_shows_flow_reconciliation_status(self, tmp_path, parser, monkeypatch, capsys, store_with_entities):
+    def test_roadmap_shows_flow_reconciliation_status(
+        self, tmp_path, parser, monkeypatch, capsys, store_with_entities
+    ):
         """``roadmap`` groups flows by reconciliation status."""
         monkeypatch.chdir(tmp_path)
 
@@ -255,7 +260,9 @@ class TestRoadmapCommand:
         assert "PaymentService" in out
         assert "InvoiceService" in out
 
-    def test_roadmap_extraction_order(self, tmp_path, parser, monkeypatch, capsys, store_with_entities):
+    def test_roadmap_extraction_order(
+        self, tmp_path, parser, monkeypatch, capsys, store_with_entities
+    ):
         """``roadmap`` shows recommended extraction order (leaf-first by in-degree)."""
         monkeypatch.chdir(tmp_path)
 
@@ -267,8 +274,12 @@ class TestRoadmapCommand:
         # PaymentService has in-degree 0, InvoiceService has in-degree 1
         # So PaymentService should be ordered first
         lines = out.split("\n")
-        payment_idx = next(i for i, l in enumerate(lines) if "PaymentService" in l and "in-degree:" in l)
-        invoice_idx = next(i for i, l in enumerate(lines) if "InvoiceService" in l and "in-degree:" in l)
+        payment_idx = next(
+            i for i, l in enumerate(lines) if "PaymentService" in l and "in-degree:" in l
+        )
+        invoice_idx = next(
+            i for i, l in enumerate(lines) if "InvoiceService" in l and "in-degree:" in l
+        )
         assert payment_idx < invoice_idx
 
     def test_roadmap_json_mode(self, tmp_path, parser, monkeypatch, capsys, store_with_entities):
@@ -300,7 +311,9 @@ class TestRoadmapCommand:
 class TestStatusCommand:
     """Tests for the ``status <Entity>`` command."""
 
-    def test_status_unreconciled_flows(self, tmp_path, parser, monkeypatch, capsys, store_with_entities):
+    def test_status_unreconciled_flows(
+        self, tmp_path, parser, monkeypatch, capsys, store_with_entities
+    ):
         """``status <Entity>`` lists unreconciled flows involving that entity."""
         monkeypatch.chdir(tmp_path)
 

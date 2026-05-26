@@ -7,7 +7,6 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -429,6 +428,7 @@ def test_drift_check_missing_to_flag(temp_git_repo, capsys, monkeypatch):
 
     # Should raise CliError when to_commit is None
     from dominion_breaker.cli._errors import CliError
+
     with pytest.raises(CliError):
         _drift_check_module.cmd_drift_check(args)
 

@@ -201,9 +201,7 @@ def assert_flow(
             f"flow_type {flow_type!r} is not valid; must be one of {sorted(FLOW_TYPES)}"
         )
     if stance not in STANCES:
-        raise ValueError(
-            f"stance {stance!r} is not valid; must be one of {sorted(STANCES)}"
-        )
+        raise ValueError(f"stance {stance!r} is not valid; must be one of {sorted(STANCES)}")
 
     # Determine which entity file to write into: the one the owner controls.
     # We discover this by checking which of from_entity / to_entity the owner
@@ -239,9 +237,7 @@ def assert_flow(
     _append_flow(store, target_entity, owner, flow_entry)
 
 
-def _resolve_owning_entity(
-    store: EntityStore, owner: str, from_entity: str, to_entity: str
-) -> str:
+def _resolve_owning_entity(store: EntityStore, owner: str, from_entity: str, to_entity: str) -> str:
     """Return the name of whichever entity (from_entity or to_entity) is owned by ``owner``.
 
     If both are owned by ``owner`` (unusual but possible in tests), return
@@ -260,9 +256,7 @@ def _resolve_owning_entity(
     return from_entity
 
 
-def _append_flow(
-    store: EntityStore, entity: str, owner: str, flow_entry: dict[str, Any]
-) -> None:
+def _append_flow(store: EntityStore, entity: str, owner: str, flow_entry: dict[str, Any]) -> None:
     """Atomically append ``flow_entry`` to the ``"flows"`` list of ``entity``'s file.
 
     Mirrors :meth:`~dominion_breaker.ledger.store.EntityStore.add_claim` but
@@ -283,6 +277,7 @@ def _append_flow(
             data = json.load(fh)
         if data["owner"] != owner:
             from dominion_breaker.ledger.store import OwnershipError
+
             raise OwnershipError(
                 f"entity {entity!r} is owned by {data['owner']!r}, "
                 f"not {owner!r}; only the owner may write it"

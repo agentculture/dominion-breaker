@@ -25,7 +25,6 @@ import pytest
 
 from dominion_breaker.cli._errors import EXIT_USER_ERROR, CliError
 
-
 # ---------------------------------------------------------------------------
 # Helpers: build a throwaway parser
 # ---------------------------------------------------------------------------
@@ -136,13 +135,16 @@ def test_scan_returns_zero(fixture_repo: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _collect_candidates(fixture_repo: Path, extra_args: list[str] | None = None) -> list[dict[str, Any]]:
+def _collect_candidates(
+    fixture_repo: Path, extra_args: list[str] | None = None
+) -> list[dict[str, Any]]:
     """Run scan --json and return the 'candidates' list.
 
     Uses capsys-style stdout capture via a StringIO redirect so the
     already-bound ``emit_result`` reference in scan.py still works.
     """
     import sys  # noqa: PLC0415
+
     from dominion_breaker.cli._commands import scan  # noqa: PLC0415
 
     parser = argparse.ArgumentParser(prog="test-scan")
@@ -250,7 +252,9 @@ def test_route_class_has_high_confidence(fixture_repo: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_scan_json_flag_produces_valid_json(fixture_repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_scan_json_flag_produces_valid_json(
+    fixture_repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """`scan --json` emits valid JSON to stdout."""
     from dominion_breaker.cli._commands import scan  # noqa: PLC0415
 
@@ -265,7 +269,9 @@ def test_scan_json_flag_produces_valid_json(fixture_repo: Path, capsys: pytest.C
     assert isinstance(payload["candidates"], list)
 
 
-def test_scan_text_output_contains_candidate_names(fixture_repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_scan_text_output_contains_candidate_names(
+    fixture_repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """`scan` text output includes candidate names."""
     _parse_and_run(["scan", str(fixture_repo)])
     out = capsys.readouterr().out
@@ -321,7 +327,9 @@ def test_scan_non_git_path_raises_cli_error(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_scan_json_output_has_snapshot_field(fixture_repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_scan_json_output_has_snapshot_field(
+    fixture_repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """`scan --json` output includes a 'snapshot' field."""
     from dominion_breaker.cli._commands import scan  # noqa: PLC0415
 

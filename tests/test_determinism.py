@@ -37,7 +37,6 @@ from dominion_breaker.ledger.flows import assert_flow, reconcile
 from dominion_breaker.ledger.store import EntityStore
 from dominion_breaker.report.render import render_roadmap
 
-
 # ---------------------------------------------------------------------------
 # The forbidden set: LLM SDKs + anything that touches the network.
 # ---------------------------------------------------------------------------
@@ -158,9 +157,7 @@ class TestNoForbiddenImports:
             tree = ast.parse(source, filename=str(py_file))
             for module_name in sorted(_imported_modules(tree)):
                 if _is_forbidden(module_name):
-                    violations.append(
-                        f"{py_file}: forbidden import {module_name!r}"
-                    )
+                    violations.append(f"{py_file}: forbidden import {module_name!r}")
 
         assert not violations, (
             "dominion_breaker must not import any LLM or network module "
@@ -184,9 +181,8 @@ class TestNoForbiddenImports:
             for imported in _imported_modules(tree):
                 if imported == module_name or imported.split(".", 1)[0] == module_name:
                     offenders.append(str(py_file))
-        assert not offenders, (
-            f"forbidden module {module_name!r} is imported by: "
-            + ", ".join(sorted(set(offenders)))
+        assert not offenders, f"forbidden module {module_name!r} is imported by: " + ", ".join(
+            sorted(set(offenders))
         )
 
 
@@ -216,9 +212,7 @@ def populated_repo(tmp_path: Path) -> Path:
     (tmp_path / "models.py").write_text(
         "class User:\n    pass\n\n\nclass Account:\n    pass\n", encoding="utf-8"
     )
-    (tmp_path / "services.py").write_text(
-        "class PaymentService:\n    pass\n", encoding="utf-8"
-    )
+    (tmp_path / "services.py").write_text("class PaymentService:\n    pass\n", encoding="utf-8")
     pkg = tmp_path / "billing"
     pkg.mkdir()
     (pkg / "__init__.py").write_text("", encoding="utf-8")
@@ -313,9 +307,7 @@ class TestReproducibility:
         second = _serialize_flow_results(reconcile(EntityStore(populated_repo)))
         assert first == second
 
-    def test_render_roadmap_is_byte_identical_across_runs(
-        self, populated_repo: Path
-    ) -> None:
+    def test_render_roadmap_is_byte_identical_across_runs(self, populated_repo: Path) -> None:
         """render_roadmap twice on an unchanged ledger is byte-for-byte identical."""
         store = EntityStore(populated_repo)
         first = render_roadmap(store)
@@ -325,18 +317,14 @@ class TestReproducibility:
         third = render_roadmap(EntityStore(populated_repo))
         assert first == third
 
-    def test_scan_discovery_is_byte_identical_across_runs(
-        self, populated_repo: Path
-    ) -> None:
+    def test_scan_discovery_is_byte_identical_across_runs(self, populated_repo: Path) -> None:
         """scan's candidate discovery is a pure function of the file tree."""
         import json
 
         from dominion_breaker.cli._commands.scan import _discover_candidates
 
         first = json.dumps(_discover_candidates(populated_repo), sort_keys=True, indent=2)
-        second = json.dumps(
-            _discover_candidates(populated_repo), sort_keys=True, indent=2
-        )
+        second = json.dumps(_discover_candidates(populated_repo), sort_keys=True, indent=2)
         assert first == second, "scan discovery output changed between identical runs"
 
     def test_reconcile_reflects_state_not_run_count(self, populated_repo: Path) -> None:

@@ -11,7 +11,6 @@ import pytest
 from dominion_breaker.cli._errors import EXIT_ENV_ERROR, CliError
 from dominion_breaker.repo.snapshot import RepoSnapshot, snapshot
 
-
 # ---------------------------------------------------------------------------
 # Fixture: a minimal git repo with one commit
 # ---------------------------------------------------------------------------
@@ -102,7 +101,7 @@ def test_snapshot_root_matches_expected(git_repo: Path) -> None:
 
 def test_snapshot_writes_json_file(git_repo: Path) -> None:
     """snapshot() writes .dominion/snapshot.json under the repo root."""
-    result = snapshot(git_repo)
+    snapshot(git_repo)
     json_path = git_repo / ".dominion" / "snapshot.json"
     assert json_path.exists(), f".dominion/snapshot.json not found under {git_repo}"
     data = json.loads(json_path.read_text())
