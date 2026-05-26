@@ -1,6 +1,6 @@
 [project]
 name = "dominion-breaker"
-version = "0.1.1"
+version = "0.2.0"
 description = "Agentic CLI for cited monolith decomposition: entity agents defend domain boundaries and every claim keeps its evidence (source, commit, date, confidence)."
 readme = "README.md"
 license = "MIT"
@@ -65,7 +65,9 @@ target-version = ["py312"]
 
 [tool.bandit]
 exclude_dirs = ["tests"]
-skips = ["B101", "B404", "B603"]
+# B404/B603/B607: the ledger shells out to `git` by name (rely on $PATH) for
+# read-only snapshot/drift inspection — intentional and portable, not a finding.
+skips = ["B101", "B404", "B603", "B607"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

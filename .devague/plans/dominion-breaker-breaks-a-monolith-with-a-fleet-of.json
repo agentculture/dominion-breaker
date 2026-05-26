@@ -1,0 +1,387 @@
+{
+  "slug": "dominion-breaker-breaks-a-monolith-with-a-fleet-of",
+  "title": "dominion-breaker breaks a monolith with a fleet of entity agents: each agent claims one domain entity, interrogates the code, and writes cited boundary facts and cross-entity flows into one shared ledger \u2014 the single source of truth for the decomposition \u2014 which stays verifiable as the code changes",
+  "frame_slug": "dominion-breaker-breaks-a-monolith-with-a-fleet-of",
+  "schema_version": 1,
+  "status": "exported",
+  "created": "2026-05-26T20:42:46Z",
+  "updated": "2026-05-26T20:47:56Z",
+  "targets": [
+    {
+      "id": "c1",
+      "kind": "announcement",
+      "text": "dominion-breaker breaks a monolith with a fleet of entity agents: each agent claims one domain entity, interrogates the code, and writes cited boundary facts and cross-entity flows into one shared ledger \u2014 the single source of truth for the decomposition \u2014 which stays verifiable as the code changes"
+    },
+    {
+      "id": "h5",
+      "kind": "honesty",
+      "text": "the end-to-end loop runs on a real monolith: >=2 entity agents each claim an entity, write cited claims+flows to one shared ledger, the tool reports every cross-entity conflict, and drift-check correctly reclassifies claims after a synthetic commit"
+    },
+    {
+      "id": "c2",
+      "kind": "audience",
+      "text": "AI agents (mesh peers or orchestrated subagents) decomposing a monolith together, plus the human architect who reviews and arbitrates the result"
+    },
+    {
+      "id": "h7",
+      "kind": "honesty",
+      "text": "a real agent or subagent can drive the full claim->interrogate->flow->reconcile loop using ONLY the CLI's documented verbs, and the human architect can read the resulting reports/ledger without running an LLM"
+    },
+    {
+      "id": "c3",
+      "kind": "after_state",
+      "text": "instead of one agent emitting a single split opinion, many entity agents collaboratively build an auditable, cited decomposition in a shared ledger that survives code drift"
+    },
+    {
+      "id": "h8",
+      "kind": "honesty",
+      "text": "the union of per-entity outputs forms one coherent decomposition view (entities + reconciled flows + roadmap) in which every boundary claim carries evidence, and re-running after a commit reports which claims went stale"
+    },
+    {
+      "id": "c4",
+      "kind": "before_state",
+      "text": "today monolith decomposition is one big un-evidenced LLM opinion: no shared state between agents, no provenance, and it rots silently the moment code changes"
+    },
+    {
+      "id": "h9",
+      "kind": "honesty",
+      "text": "without the tool, a decomposition writeup has no machine-checkable link from a boundary claim to the code, so there is no mechanical way to tell whether it is stale after a commit"
+    },
+    {
+      "id": "c5",
+      "kind": "why_it_matters",
+      "text": "architectural conclusions must be auditable and re-verifiable \u2014 no boundary claim without source, commit, date, and confidence; stale claims must be detectable after new commits"
+    },
+    {
+      "id": "h10",
+      "kind": "honesty",
+      "text": "a claim record lacking source+commit+date+confidence is rejected or flagged invalid by the tool \u2014 provenance is enforced, not optional"
+    },
+    {
+      "id": "c6",
+      "kind": "boundary",
+      "text": "the tool is a deterministic ledger + evidence verifier, NOT a reasoning engine: it records, reconciles, and re-checks claims/flows; it does not decide boundaries or rewrite code \u2014 agents reason, the tool anchors facts"
+    },
+    {
+      "id": "h11",
+      "kind": "honesty",
+      "text": "no tool code path invokes an LLM or makes a boundary judgment; every command's output is a pure function of the ledger files + git, reproducible across runs"
+    },
+    {
+      "id": "c7",
+      "kind": "success_signal",
+      "text": "two or more agents each own a distinct entity, write claims and flows concurrently without clobbering each other, the tool surfaces every cross-entity conflict (foreign writes, duplicated state, contested flows), and drift-check flags which claims went stale after a new commit"
+    },
+    {
+      "id": "h12",
+      "kind": "honesty",
+      "text": "a test exercises 2 agents on 2 entities producing a conflict the tool reports, plus a drift-check after a commit that flips at least one claim's status \u2014 all observable from CLI output"
+    },
+    {
+      "id": "c8",
+      "kind": "requirement",
+      "text": "Concurrency-safe ledger: multiple agents writing claims/flows for different entities never corrupt or lose each other's writes (append-only or per-entity partitioned)"
+    },
+    {
+      "id": "h1",
+      "kind": "honesty",
+      "text": "a stress test with N agents appending claims for distinct entities in parallel yields a ledger that is exactly the union of all writes \u2014 no lost updates, no torn/corrupt records"
+    },
+    {
+      "id": "c9",
+      "kind": "requirement",
+      "text": "Every claim is anchored to immutable evidence (path@commit:line-range with date+confidence) and can be re-verified against a later commit via drift-check (unchanged/moved/changed/deleted/needs-revalidation)"
+    },
+    {
+      "id": "h2",
+      "kind": "honesty",
+      "text": "the tool ALONE (no LLM) can take a claim cited at path@commitA:Lx-y and report its status at commitB as unchanged/moved/changed/deleted"
+    },
+    {
+      "id": "c10",
+      "kind": "requirement",
+      "text": "Flows are first-class cross-entity objects: a flow asserted by one entity (dependency, foreign write, event, command) is reconcilable or contestable by the counterpart entity, so collaboration produces agreement not parallel monologues"
+    },
+    {
+      "id": "h3",
+      "kind": "honesty",
+      "text": "if Payment asserts 'Invoice reads my status' and Invoice has not corroborated it, the tool lists that flow as UNRECONCILED and shows both the asserting and counterpart entity"
+    },
+    {
+      "id": "c11",
+      "kind": "requirement",
+      "text": "Entity ownership is an explicit claim/lease in the ledger so two agents never silently duplicate work on the same entity"
+    },
+    {
+      "id": "h4",
+      "kind": "honesty",
+      "text": "claiming an entity already owned by another agent is rejected or flagged by the tool, never silently accepted as a duplicate"
+    },
+    {
+      "id": "c19",
+      "kind": "requirement",
+      "text": "The CLI is agnostic to deployment topology: identical behavior whether driven by subagents of one orchestrator or independent agents in separate sessions; and the schema must not be hard-bound to a single repo root, so a future 'one level up' view across multiple repos from outside stays possible"
+    },
+    {
+      "id": "h6",
+      "kind": "honesty",
+      "text": "the .dominion/ ledger from N subagents under one orchestrator is identical in shape to one from N independent sessions, and no schema field encodes an absolute single-repo path that would block a future multi-repo index"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "summary": "Repo snapshot module (dominion_breaker/repo/snapshot.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "snapshot() in a git repo returns HEAD sha, ISO commit date, branch and repo root and writes .dominion/snapshot.json; in a non-git dir it raises CliError with exit code 2"
+      ],
+      "deps": [],
+      "covers": []
+    },
+    {
+      "id": "t2",
+      "summary": "Evidence model + provenance validation (dominion_breaker/ledger/evidence.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "Evidence(path, commit, commit_date, lines, confidence, reason) serializes to a cite/agenda-compatible dict and round-trips; a record missing source, commit, commit_date or confidence raises EvidenceError (the tool rejects it)"
+      ],
+      "deps": [],
+      "covers": [
+        "c5",
+        "h10",
+        "c9"
+      ]
+    },
+    {
+      "id": "t3",
+      "summary": "Per-entity ledger store (dominion_breaker/ledger/store.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "EntityStore reads/writes .dominion/entities/<Entity>.json with a single owning agent; a stress test forking N workers each writing M claims to DISTINCT entities yields exactly N*M claims, every file valid JSON, with no lost or torn writes"
+      ],
+      "deps": [],
+      "covers": [
+        "c8",
+        "h1"
+      ]
+    },
+    {
+      "id": "t4",
+      "summary": "Per-entity O_EXCL lease (dominion_breaker/ledger/lease.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "claim(entity, agent) creates an O_EXCL lease file and succeeds once; a second claim by a different agent is rejected, never silently granted a duplicate; release() and TTL-expiry free the lease"
+      ],
+      "deps": [],
+      "covers": [
+        "c11",
+        "h4"
+      ]
+    },
+    {
+      "id": "t5",
+      "summary": "Flow model + read-time reconciliation (dominion_breaker/ledger/flows.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "a flow asserted in Payment's file with no corroboration in Invoice's file is reported UNRECONCILED naming both endpoints; both-assert => reconciled; one-denies => contested; reconciliation reads across entity files and writes no shared file"
+      ],
+      "deps": [
+        "t2",
+        "t3"
+      ],
+      "covers": [
+        "c10",
+        "h3"
+      ]
+    },
+    {
+      "id": "t6",
+      "summary": "Pure-git drift-check (dominion_breaker/drift/check.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "drift_check(claim, commitB) classifies a span cited at path@commitA:Lx-y as unchanged/moved/changed/deleted using ONLY git (no LLM); a fixture repo with known edits validates each classification, giving a machine-checkable staleness verdict"
+      ],
+      "deps": [
+        "t1",
+        "t2"
+      ],
+      "covers": [
+        "c9",
+        "h2",
+        "c4",
+        "h9"
+      ]
+    },
+    {
+      "id": "t7",
+      "summary": "Per-entity report + aggregate decomposition view (dominion_breaker/report/render.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "render_entity(<Entity>) emits a markdown report (owned concepts, deps, flows, boundary claims with citations, recommendation); render_roadmap() aggregates all entity files into one coherent decomposition view; re-running after a commit annotates which claims went stale"
+      ],
+      "deps": [
+        "t2",
+        "t3",
+        "t5"
+      ],
+      "covers": [
+        "c3",
+        "h8"
+      ]
+    },
+    {
+      "id": "t8",
+      "summary": "entity/claim CLI verbs (dominion_breaker/cli/_commands/entity.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "'claim <Entity>' acquires a lease and creates the entity file; 'release <Entity>' frees it; 'entities' lists owned entities; a double-claim surfaces the lease rejection through the CLI error contract; --json supported"
+      ],
+      "deps": [
+        "t3",
+        "t4"
+      ],
+      "covers": []
+    },
+    {
+      "id": "t9",
+      "summary": "fact/assert CLI verb (dominion_breaker/cli/_commands/fact.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "'fact <Entity> --claim <text> --source <path> --lines a-b --confidence <lvl> --reason <text>' writes a cited boundary claim (commit+date from snapshot) into the entity file; omitting any provenance field is rejected via the CLI error contract; --json supported"
+      ],
+      "deps": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "covers": []
+    },
+    {
+      "id": "t10",
+      "summary": "flow + reconcile CLI verbs (dominion_breaker/cli/_commands/flow.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "'flow <From> --to <To> --type <dependency|foreign-write|event-emit|event-consume|command> ...' records a flow assertion in the asserting entity's file; 'reconcile' prints reconciled/unreconciled/contested flows naming both endpoints; --json supported"
+      ],
+      "deps": [
+        "t5"
+      ],
+      "covers": []
+    },
+    {
+      "id": "t11",
+      "summary": "drift-check CLI verb (dominion_breaker/cli/_commands/drift_check.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "'drift-check --from <sha> --to <ref>' prints each stored claim's status (unchanged/moved/changed/deleted/needs-revalidation); exit code reflects whether any claim went stale; --json supported"
+      ],
+      "deps": [
+        "t6"
+      ],
+      "covers": []
+    },
+    {
+      "id": "t12",
+      "summary": "scan CLI verb (dominion_breaker/cli/_commands/scan.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "'scan .' writes .dominion/snapshot.json and lists candidate entities (top-level modules, model/entity names, routes, services) each with an initial confidence score; --json supported"
+      ],
+      "deps": [
+        "t1"
+      ],
+      "covers": []
+    },
+    {
+      "id": "t13",
+      "summary": "report + roadmap + entity status CLI verbs (dominion_breaker/cli/_commands/report.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "'report <Entity>' prints the per-entity report; 'roadmap' prints the aggregate decomposition view; 'status <Entity>' prints unresolved items (pending reconciliations, missing evidence) for that entity; all support --json"
+      ],
+      "deps": [
+        "t7"
+      ],
+      "covers": []
+    },
+    {
+      "id": "t14",
+      "summary": "Register noun groups + agent-drivable smoke test (dominion_breaker/cli/__init__.py + tests/test_cli_loop.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "every new verb is registered in _build_parser() and reachable; an integration test drives claim->fact->flow->reconcile using ONLY documented CLI verbs (no LLM) and asserts the ledger plus a human-readable report are produced"
+      ],
+      "deps": [
+        "t8",
+        "t9",
+        "t10",
+        "t11",
+        "t12",
+        "t13"
+      ],
+      "covers": [
+        "c2",
+        "h7"
+      ]
+    },
+    {
+      "id": "t15",
+      "summary": "Determinism + topology-agnostic guardrail tests (tests/test_determinism.py, tests/test_topology_agnostic.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "a test asserts no dominion_breaker module imports an LLM/network client and that command output is a pure function of files+git (byte-identical across repeated runs); a second asserts the ledger schema has no absolute repo path and identical shape whether written by one orchestrator+subagents or independent sessions"
+      ],
+      "deps": [
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7"
+      ],
+      "covers": [
+        "c6",
+        "h11",
+        "c19",
+        "h6"
+      ]
+    },
+    {
+      "id": "t16",
+      "summary": "End-to-end fleet integration test (tests/test_e2e_fleet.py)",
+      "origin": "llm",
+      "status": "confirmed",
+      "acceptance_criteria": [
+        "two agents each claim a distinct entity and write cited claims+flows; 'reconcile' surfaces a deliberately-induced cross-entity conflict naming both entities; after a synthetic commit 'drift-check' flips at least one claim's status \u2014 all assertions made against CLI output"
+      ],
+      "deps": [
+        "t14",
+        "t11",
+        "t10"
+      ],
+      "covers": [
+        "c1",
+        "h5",
+        "c7",
+        "h12"
+      ]
+    }
+  ],
+  "risks": []
+}

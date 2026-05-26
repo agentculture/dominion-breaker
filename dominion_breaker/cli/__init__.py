@@ -64,9 +64,15 @@ def _argv_has_json(argv: list[str] | None) -> bool:
 def _build_parser() -> argparse.ArgumentParser:
     from dominion_breaker.cli._commands import cli as _cli_group
     from dominion_breaker.cli._commands import doctor as _doctor_cmd
+    from dominion_breaker.cli._commands import drift_check as _drift_check_cmd
+    from dominion_breaker.cli._commands import entity as _entity_cmd
     from dominion_breaker.cli._commands import explain as _explain_cmd
+    from dominion_breaker.cli._commands import fact as _fact_cmd
+    from dominion_breaker.cli._commands import flow as _flow_cmd
     from dominion_breaker.cli._commands import learn as _learn_cmd
     from dominion_breaker.cli._commands import overview as _overview_cmd
+    from dominion_breaker.cli._commands import report as _report_cmd
+    from dominion_breaker.cli._commands import scan as _scan_cmd
     from dominion_breaker.cli._commands import whoami as _whoami_cmd
 
     parser = _CliArgumentParser(
@@ -82,15 +88,21 @@ def _build_parser() -> argparse.ArgumentParser:
     # through _CliArgumentParser too.
     sub = parser.add_subparsers(dest="command", parser_class=_CliArgumentParser)
 
+    # Agent-first global verbs.
     _whoami_cmd.register(sub)
     _learn_cmd.register(sub)
     _explain_cmd.register(sub)
     _overview_cmd.register(sub)
     _doctor_cmd.register(sub)
     _cli_group.register(sub)
-    # Register your own noun groups here:
-    #   from dominion_breaker.cli._commands import my_noun as _my_noun_group
-    #   _my_noun_group.register(sub)
+
+    # Decomposition verbs — the cited monolith-decomposition ledger.
+    _scan_cmd.register(sub)  # scan: snapshot + candidate entity discovery
+    _entity_cmd.register(sub)  # claim / release / entities (lease ownership)
+    _fact_cmd.register(sub)  # fact: write a cited boundary claim
+    _flow_cmd.register(sub)  # flow / reconcile (cross-entity flows)
+    _drift_check_cmd.register(sub)  # drift-check: re-verify claims vs a newer commit
+    _report_cmd.register(sub)  # report / roadmap / status
 
     return parser
 
