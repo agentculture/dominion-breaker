@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/). This project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-05-27
+
+### Added
+
+- **Cited monolith-decomposition ledger** — entity agents claim domain entities and write boundary claims plus cross-entity flows to per-entity files under `.dominion/`; every claim is anchored to source + commit + date + confidence.
+- CLI verbs `scan`, `claim`/`release`/`entities`, `fact`, `flow`/`reconcile`, `drift-check`, and `report`/`roadmap`/`status` — all supporting `--json`.
+- Concurrency-safe by construction: per-entity files + `O_EXCL` leases + read-time flow reconciliation mean no file is written by more than one agent.
+- `drift-check` re-verifies cited claims against a newer commit using pure git (no LLM): unchanged / moved / changed / deleted / needs-revalidation.
+- Deterministic, topology-agnostic ledger with guardrail tests asserting no LLM/network imports and an identical ledger shape regardless of writer identity.
+- Converged spec and 16-task build plan authored via devague `/think` + `/spec-to-plan` (`docs/specs/`, `docs/plans/`).
+
 ## [0.1.1] - 2026-05-26
 
 ### Changed
