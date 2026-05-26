@@ -19,6 +19,11 @@ name (first occurrence wins) before the final list is sorted by name.
    module inside any top-level ``*.py`` file (including files inside packages
    at their own top level).  *kind* = ``class``.  Base confidence = ``low``.
 
+Test code is excluded by default: test directories (``tests/`` / ``test/``)
+and test files (``test_*.py`` / ``*_test.py`` / ``conftest.py``) are skipped at
+the source level, so their classes never become candidates. Pass
+``--include-tests`` to consider them anyway.
+
 Confidence adjustments (applied after the class kind is set)
 -------------------------------------------------------------
 * Source file is ``models.py`` / inside a ``models/`` directory →
@@ -57,6 +62,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import fnmatch
 import json
 from pathlib import Path
 
@@ -88,6 +94,17 @@ _HIGH_CONFIDENCE_STEMS: frozenset[str] = frozenset(
     }
 )
 
+# ---------------------------------------------------------------------------
+# Constants — test artifacts excluded from candidate discovery by default
+# ---------------------------------------------------------------------------
+
+# Directory names that mark test code (matched against any path component).
+_TEST_DIR_NAMES: frozenset[str] = frozenset({"tests", "test"})
+
+# Filename globs that mark test code. Matched case-sensitively (see
+# ``_is_test_path``) so discovery stays byte-identical across platforms.
+_TEST_FILE_GLOBS: tuple[str, ...] = ("test_*.py", "*_test.py", "conftest.py")
+
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -110,6 +127,21 @@ def _file_is_high_hint(path: Path) -> bool:
     return False
 
 
+def _is_test_path(rel_path: Path) -> bool:
+    """Return True when *rel_path* (relative to repo root) is a test artifact.
+
+    A path is a test artifact when any directory component is a test directory
+    name (``tests`` / ``test``) or the final filename matches a test file glob
+    (``test_*.py`` / ``*_test.py`` / ``conftest.py``). Globs are matched with
+    :func:`fnmatch.fnmatchcase` (case-sensitive) so discovery is deterministic
+    across platforms — Python's own test discovery is lowercase-``test_`` by
+    convention, so this loses nothing in practice.
+    """
+    if any(part in _TEST_DIR_NAMES for part in rel_path.parts):
+        return True
+    return any(fnmatch.fnmatchcase(rel_path.name, glob) for glob in _TEST_FILE_GLOBS)
+
+
 def _extract_classes(py_file: Path) -> list[str]:
     """Return the names of all top-level class definitions in *py_file*.
 
@@ -124,7 +156,7 @@ def _extract_classes(py_file: Path) -> list[str]:
     return [node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
 
 
-def _discover_candidates(root: Path) -> list[dict[str, str]]:
+def _discover_candidates(root: Path, include_tests: bool = False) -> list[dict[str, str]]:
     """Return a sorted, deduplicated list of candidate entity records.
 
     The algorithm is purely heuristic and deterministic — same tree → same
@@ -134,6 +166,11 @@ def _discover_candidates(root: Path) -> list[dict[str, str]]:
     ----------
     root:
         Absolute path to the git repo root that should be scanned.
+    include_tests:
+        When ``False`` (the default), test directories and test files (see
+        :func:`_is_test_path`) are skipped — test code is never a domain
+        entity. When ``True``, every source file is considered, restoring the
+        pre-0.3 behavior.
     """
     seen: dict[str, dict[str, str]] = {}  # name → record (first wins)
 
@@ -157,6 +194,9 @@ def _discover_candidates(root: Path) -> list[dict[str, str]]:
             continue
 
         if entry.is_dir():
+            # Skip test directories (tests/, test/) unless explicitly included.
+            if not include_tests and _is_test_path(entry.relative_to(root)):
+                continue
             init_py = entry / "__init__.py"
             if init_py.is_file():
                 # Top-level package
@@ -165,9 +205,16 @@ def _discover_candidates(root: Path) -> list[dict[str, str]]:
                 # Scan all .py files in this package (one level deep for v0)
                 for py in sorted(entry.glob("*.py"), key=lambda p: p.name):
                     rel = py.relative_to(root)
+                    # Skip test files (test_*.py, conftest.py, …) inside an
+                    # otherwise-normal package unless explicitly included.
+                    if not include_tests and _is_test_path(rel):
+                        continue
                     py_files_to_scan.append(rel)
 
         elif entry.is_file() and entry.suffix == ".py" and entry.name != "__init__.py":
+            # Skip top-level test modules (test_*.py, conftest.py, …).
+            if not include_tests and _is_test_path(entry.relative_to(root)):
+                continue
             # Top-level module
             stem = entry.stem
             confidence = "high" if _stem_is_high_hint(stem) else "low"
@@ -177,6 +224,11 @@ def _discover_candidates(root: Path) -> list[dict[str, str]]:
 
     # Extract class definitions from all collected .py files
     for rel_path in sorted(py_files_to_scan, key=str):
+        # Defense-in-depth: the collection points above already exclude test
+        # files, but re-check so the "no test classes by default" invariant
+        # holds regardless of how a path entered py_files_to_scan.
+        if not include_tests and _is_test_path(rel_path):
+            continue
         abs_path = root / rel_path
         confidence = "high" if _file_is_high_hint(rel_path) else "low"
         for cls_name in _extract_classes(abs_path):
@@ -194,6 +246,7 @@ def _discover_candidates(root: Path) -> list[dict[str, str]]:
 def cmd_scan(args: argparse.Namespace) -> int:
     """Handler for ``dominion-breaker scan <path>``."""
     json_mode = bool(getattr(args, "json", False))
+    include_tests = bool(getattr(args, "include_tests", False))
     raw_path: str = args.path
 
     # Validate path
@@ -215,7 +268,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
     snap = _snapshot(target)
 
     # Discover candidates
-    candidates = _discover_candidates(Path(snap.root))
+    candidates = _discover_candidates(Path(snap.root), include_tests=include_tests)
 
     # Persist the discovery to a machine-readable ledger artifact so agents can
     # pick entities to claim without re-running the scan (and so a later run can
@@ -264,7 +317,10 @@ def register(sub: argparse._SubParsersAction) -> None:
             "heuristic pass over the file tree to discover candidate domain "
             "entities (packages, modules, classes). "
             "Confidence scores reflect how strongly a name or location hints "
-            "at domain significance."
+            "at domain significance. "
+            "Test files and directories (tests/, test/, test_*.py, *_test.py, "
+            "conftest.py) are excluded by default; pass --include-tests to "
+            "include them."
         ),
     )
     p.add_argument(
@@ -278,5 +334,13 @@ def register(sub: argparse._SubParsersAction) -> None:
         "--json",
         action="store_true",
         help="Emit structured JSON output.",
+    )
+    p.add_argument(
+        "--include-tests",
+        action="store_true",
+        help=(
+            "Include test files and directories (tests/, test/, test_*.py, "
+            "*_test.py, conftest.py) in candidate discovery. Excluded by default."
+        ),
     )
     p.set_defaults(func=cmd_scan)

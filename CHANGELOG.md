@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/). This project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-05-27
+
+### Changed
+
+- **`scan` ignores test files and directories by default.** Candidate discovery now skips test directories (`tests/`, `test/`) and test file patterns (`test_*.py`, `*_test.py`, `conftest.py`) at the source level, so `Test*` / `Fake*` / fixture classes living in test code never become candidate domain entities. On the `culture` repo this cuts candidates from 174 to 11 (93% were test artifacts); on `cultureagent`, from 14 to 1. A domain package literally named `tests/` or `test/` is also excluded unless `--include-tests` is passed.
+
+### Added
+
+- **`scan --include-tests`** opt-out flag restores the previous behavior (test files and directories included in candidate discovery).
+
 ## [0.2.0] - 2026-05-27
 
 ### Added

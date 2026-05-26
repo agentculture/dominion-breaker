@@ -109,6 +109,63 @@ def fixture_repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.fixture()
+def fixture_repo_with_tests(tmp_path: Path) -> Path:
+    """A git repo mixing real domain code with test artifacts.
+
+    Real domain code that MUST be discovered:
+      - ``models.py`` → ``Widget``
+      - ``myapp/`` package (with ``service.py`` → ``WidgetService``)
+    Test artifacts that MUST be excluded by default:
+      - ``tests/`` package with ``test_foo.py`` (``TestThing`` + ``FakeThing``)
+      - root ``conftest.py`` (``ConftestHelper``)
+      - root ``something_test.py`` (``SomethingTest``)
+      - ``myapp/test_helpers.py`` (``HelperTest``) — a test file living inside
+        an otherwise-normal package
+    """
+    subprocess.run(["git", "init", str(tmp_path)], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.name", "Test User"],
+        check=True,
+        capture_output=True,
+    )
+
+    # Real domain code
+    (tmp_path / "models.py").write_text("class Widget:\n    pass\n", encoding="utf-8")
+    pkg = tmp_path / "myapp"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("# myapp package\n", encoding="utf-8")
+    (pkg / "service.py").write_text("class WidgetService:\n    pass\n", encoding="utf-8")
+    # A test file inside the otherwise-normal package
+    (pkg / "test_helpers.py").write_text("class HelperTest:\n    pass\n", encoding="utf-8")
+
+    # Test artifacts
+    tdir = tmp_path / "tests"
+    tdir.mkdir()
+    (tdir / "__init__.py").write_text("", encoding="utf-8")
+    (tdir / "test_foo.py").write_text(
+        "class TestThing:\n    pass\n\n\nclass FakeThing:\n    pass\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "conftest.py").write_text("class ConftestHelper:\n    pass\n", encoding="utf-8")
+    (tmp_path / "something_test.py").write_text(
+        "class SomethingTest:\n    pass\n", encoding="utf-8"
+    )
+
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "commit", "-m", "initial"],
+        check=True,
+        capture_output=True,
+    )
+    return tmp_path
+
+
 # ---------------------------------------------------------------------------
 # T12-AC1: scan <path> writes .dominion/snapshot.json
 # ---------------------------------------------------------------------------
@@ -354,3 +411,68 @@ def test_scan_json_snapshot_has_sha(fixture_repo: Path, capsys: pytest.CaptureFi
     payload = json.loads(capsys.readouterr().out)
     assert "sha" in payload["snapshot"]
     assert "branch" in payload["snapshot"]
+
+
+# ---------------------------------------------------------------------------
+# Test-artifact exclusion (default-on) + --include-tests opt-out
+# ---------------------------------------------------------------------------
+
+_TEST_ARTIFACT_NAMES = [
+    "TestThing",
+    "FakeThing",
+    "ConftestHelper",
+    "SomethingTest",
+    "HelperTest",
+    "tests",
+]
+
+
+def test_scan_excludes_tests_by_default(fixture_repo_with_tests: Path) -> None:
+    """By default, test classes, test files, and the tests/ package are absent."""
+    names = [c["name"] for c in _collect_candidates(fixture_repo_with_tests)]
+    for artifact in _TEST_ARTIFACT_NAMES:
+        assert artifact not in names, f"{artifact!r} should be excluded, got: {names}"
+
+
+def test_scan_includes_real_class_by_default(fixture_repo_with_tests: Path) -> None:
+    """Exclusion is surgical: real domain code is still discovered."""
+    names = [c["name"] for c in _collect_candidates(fixture_repo_with_tests)]
+    assert "Widget" in names, f"'Widget' missing: {names}"
+    assert "models" in names, f"'models' missing: {names}"
+    assert "WidgetService" in names, f"'WidgetService' missing: {names}"
+    assert "myapp" in names, f"'myapp' missing: {names}"
+
+
+def test_scan_include_tests_flag_includes_test_artifacts(
+    fixture_repo_with_tests: Path,
+) -> None:
+    """--include-tests restores the full candidate set (real + test artifacts)."""
+    names = [c["name"] for c in _collect_candidates(fixture_repo_with_tests, ["--include-tests"])]
+    for artifact in _TEST_ARTIFACT_NAMES:
+        assert artifact in names, f"{artifact!r} should be included, got: {names}"
+    assert "Widget" in names, f"'Widget' missing with --include-tests: {names}"
+
+
+def test_scan_exclusion_is_deterministic(fixture_repo_with_tests: Path) -> None:
+    """Repeated default scans of the same tree produce identical candidate lists."""
+    first = _collect_candidates(fixture_repo_with_tests)
+    second = _collect_candidates(fixture_repo_with_tests)
+    assert first == second, "test-aware scan is non-deterministic"
+
+
+def test_is_test_path_predicate() -> None:
+    """_is_test_path matches test dirs/files and leaves substring-traps alone."""
+    from dominion_breaker.cli._commands.scan import _is_test_path  # noqa: PLC0415
+
+    # Test artifacts → True
+    assert _is_test_path(Path("tests/test_x.py"))
+    assert _is_test_path(Path("test/foo.py"))
+    assert _is_test_path(Path("conftest.py"))
+    assert _is_test_path(Path("a/b_test.py"))
+    assert _is_test_path(Path("pkg/test_helpers.py"))
+    # Real code (incl. substring traps) → False
+    assert not _is_test_path(Path("models.py"))
+    assert not _is_test_path(Path("myapp/__init__.py"))
+    assert not _is_test_path(Path("contest.py"))  # not conftest
+    assert not _is_test_path(Path("latest.py"))  # contains "test" but no match
+    assert not _is_test_path(Path("testing/x.py"))  # dir "testing" != "test"
