@@ -1,6 +1,6 @@
 [project]
 name = "dominion-breaker"
-version = "0.3.0"
+version = "0.4.0"
 description = "Agentic CLI for cited monolith decomposition: entity agents defend domain boundaries and every claim keeps its evidence (source, commit, date, confidence)."
 readme = "README.md"
 license = "MIT"
